@@ -1,78 +1,71 @@
 #!/usr/bin/env python3
-"""Shadows at High Noon — wordless standoff: robot vacuum vs one stubborn sock.
+"""Shadows at High Noon — wordless standoff entry for make.fun.
 
-Writes the bundled 1024x1024 PNG artwork to /output/entry.png when /output
-exists, otherwise to ./output/entry.png. Standard library only, offline,
-deterministic: the same bytes come out on every run.
+A giant shadow duel plays out on a sunlit wall: the robot vacuum's
+shadow squares off against a lone sock's shadow like two gunslingers
+at high noon, while the real vacuum and sock sit tiny on the carpet
+below. The artwork ships beside this script as vacuum.png; running
+the script validates it and copies it to the entry output location.
+
+Deterministic and offline: Python standard library only, no network,
+no randomness, no timestamps in the output bytes.
 """
 
-import os
 import shutil
+import struct
 import sys
+from pathlib import Path
 
-MAX_BYTES = 1024 * 1024  # entry must stay under 1 MiB
-SOURCE_NAME = "vacuum.png"
-TARGET_NAME = "entry.png"
+MAX_BYTES = 1024 * 1024  # entry image must stay under 1 MiB
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-EXPECTED_SIZE = (1024, 1024)
+EXPECTED_WIDTH = 1024
+EXPECTED_HEIGHT = 1024
 
 
-def validate_png(path):
-    """Check the PNG signature and that IHDR declares 1024x1024."""
-    with open(path, "rb") as fh:
+def check_png_header(path: Path) -> str | None:
+    """Return an error message unless path is a 1024x1024 PNG, else None."""
+    with path.open("rb") as fh:
         header = fh.read(24)
-    if len(header) < 24 or not header.startswith(PNG_SIGNATURE):
-        raise ValueError("not a PNG file (bad signature)")
+    if len(header) < 24 or header[:8] != PNG_SIGNATURE:
+        return "artwork is not a PNG (bad signature)"
     if header[12:16] != b"IHDR":
-        raise ValueError("PNG missing IHDR chunk")
-    width = int.from_bytes(header[16:20], "big")
-    height = int.from_bytes(header[20:24], "big")
-    if (width, height) != EXPECTED_SIZE:
-        raise ValueError(f"expected {EXPECTED_SIZE}, got {(width, height)}")
+        return "artwork PNG is missing its IHDR chunk"
+    width, height = struct.unpack(">II", header[16:24])
+    if (width, height) != (EXPECTED_WIDTH, EXPECTED_HEIGHT):
+        return f"artwork is {width}x{height}, expected {EXPECTED_WIDTH}x{EXPECTED_HEIGHT}"
+    return None
 
 
-def source_path():
-    """Locate the bundled artwork next to this script."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(here, SOURCE_NAME)
+def output_path() -> Path:
+    """Return /output/entry.png when /output exists, else ./output/entry.png."""
+    if Path("/output").is_dir():
+        return Path("/output/entry.png")
+    return Path.cwd() / "output" / "entry.png"
 
 
-def target_path():
-    """Pick /output when present (judge sandbox), else a local output dir."""
-    if os.path.isdir("/output"):
-        return os.path.join("/output", TARGET_NAME)
-    return os.path.join(os.getcwd(), "output", TARGET_NAME)
-
-
-def main():
-    src = source_path()
-    if not os.path.isfile(src):
-        print(f"missing bundled artwork: {src}", file=sys.stderr)
+def main() -> int:
+    here = Path(__file__).resolve().parent
+    source = here / "vacuum.png"
+    if not source.is_file():
+        print(f"error: missing artwork next to script: {source}", file=sys.stderr)
         return 1
 
-    size = os.path.getsize(src)
+    size = source.stat().st_size
     if size >= MAX_BYTES:
-        print(f"artwork too large: {size} bytes (limit {MAX_BYTES})", file=sys.stderr)
+        print(f"error: artwork is {size} bytes, must be under {MAX_BYTES}", file=sys.stderr)
         return 1
 
-    try:
-        validate_png(src)
-    except (OSError, ValueError) as exc:
-        print(f"invalid artwork: {exc}", file=sys.stderr)
+    problem = check_png_header(source)
+    if problem is not None:
+        print(f"error: {problem}", file=sys.stderr)
         return 1
 
-    dst = target_path()
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-
-    written = os.path.getsize(dst)
-    if written != size:
-        print(f"copy mismatch: wrote {written} of {size} bytes", file=sys.stderr)
-        return 1
-
-    print(f"wrote {dst} ({written} bytes)")
+    dest = output_path()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, dest)
+    print(f"wrote {dest} ({size} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
