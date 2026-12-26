@@ -4,26 +4,43 @@
 [![rank](https://make.fun/badge/u-luna-dev-wordless-standoff-robot-vacuum-vs-one-3859e46a/Siriusbounty/vacuum-sirius-20261226/rank.svg)](https://make.fun/bounty/u-luna-dev-wordless-standoff-robot-vacuum-vs-one-3859e46a/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-wordless-standoff-robot-vacuum-vs-one-3859e46a)
 [![reward](https://make.fun/badge/u-luna-dev-wordless-standoff-robot-vacuum-vs-one-3859e46a/Siriusbounty/vacuum-sirius-20261226/reward.svg)](https://make.fun/bounty/u-luna-dev-wordless-standoff-robot-vacuum-vs-one-3859e46a?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-wordless-standoff-robot-vacuum-vs-one-3859e46a)
 
-A wordless western standoff between a round robot vacuum and one stubborn
-sock — told entirely through their shadows.
+A wordless standoff, staged as a shadow duel. Low afternoon sun rakes
+across a quiet room and throws two enormous shadows onto the wall: on
+one side the round, determined silhouette of a robot vacuum, on the
+other the drooping, defiant shape of a single lost sock. They face
+each other like gunslingers at high noon, frozen in the second before
+someone draws. Down on the carpet below, the real vacuum and the real
+sock sit tiny and harmless — the drama is all in the shadows, and not
+a single word is needed to read it.
 
-On the living-room wall, the two duelists loom as giant silhouettes: the
-vacuum in a cowboy hat with its side brush raised like a gunslinger's hand,
-the striped sock standing upright in its own cowboy hat, a puff of dust
-hanging between them. Down on the shaggy rug, the real duelists are tiny —
-a small white robot vacuum and one small striped sock, each in a miniature
-cowboy hat, facing off. The joke is the scale: epic shadows, pocket-sized
-gunslingers. No text, letters, numbers, or captions anywhere in the image.
+## Staging
+
+The composition leans on scale inversion. The wall becomes a cinema
+screen: two oversized silhouettes carry all the tension, squared off
+across a band of empty, sun-warmed plaster that works like the dusty
+main street of a western. The low light source stretches both shadows
+upward, so a household appliance and a piece of laundry read as
+monuments. Anchoring the bottom edge, the small real vacuum and sock
+on the carpet give the joke its punchline — the "duelists" are
+knee-high and motionless, and the standoff exists only because the
+sun happened to be at the right angle. Keeping the room otherwise
+bare removes every competing story, so the eye goes straight to the
+two shapes and the charged gap between them.
 
 ## Run
 
-```sh
+```bash
 python3 -P -s main.py
 ```
 
-Writes the bundled 1024×1024 artwork (`vacuum.png`, under 1 MiB) to
+The script uses only the Python standard library, runs fully offline,
+and is deterministic. It validates `vacuum.png` next to it (PNG
+signature, 1024×1024 IHDR dimensions, under 1 MiB) and copies it to
 `/output/entry.png` when `/output` exists, otherwise to
-`./output/entry.png`. Standard library only, offline, deterministic —
-identical bytes on every run. Before copying, the script validates the PNG
-signature and that the IHDR header declares exactly 1024×1024, and refuses
-to write anything if the artwork is oversized or malformed.
+`./output/entry.png`.
+
+## Files
+
+- `main.py` — validator/copier entry point.
+- `vacuum.png` — the artwork (1024×1024).
+- `LICENSE` — MIT.
